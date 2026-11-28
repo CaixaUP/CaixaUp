@@ -12,6 +12,7 @@ import RowActionsMenu from "@/components/Admin/RowActionsMenu";
 import { Toast, useStatusDialog } from "@/hooks/Dialog";
 import useInputMasks from "@/hooks/InputMasks/useInputMasks";
 import PageLayout from "@/layout/PageLayout";
+import { friendlyError } from "@/utils/supabaseError";
 
 export type MarketModuleKpi = {
   label: string;
@@ -200,7 +201,7 @@ export default function MarketModulePage({
       }
       closeForm();
     } catch (error) {
-      Toast.error(error instanceof Error ? error.message : "Não foi possível salvar o registro.");
+      Toast.error(friendlyError(error, "Não foi possível salvar o registro."));
     } finally {
       setSaving(false);
     }
@@ -220,7 +221,7 @@ export default function MarketModulePage({
       });
       Toast.success("Registro excluído com sucesso.");
     } catch (error) {
-      Toast.error(error instanceof Error ? error.message : "Não foi possível excluir o registro.");
+      Toast.error(friendlyError(error, "Não foi possível excluir o registro."));
     } finally {
       setDeletingRecordIds((current) => {
         const next = new Set(current);
@@ -304,7 +305,7 @@ export default function MarketModulePage({
       await onUpdate(record.id, { ...toPayload(record), status: nextStatus });
       Toast.success(`Status alterado para ${nextStatus}.`);
     } catch (error) {
-      Toast.error(error instanceof Error ? error.message : "Não foi possível alterar o status.");
+      Toast.error(friendlyError(error, "Não foi possível alterar o status."));
     } finally {
       setUpdatingStatusRecordIds((current) => {
         const next = new Set(current);
@@ -320,7 +321,7 @@ export default function MarketModulePage({
       await onRefresh();
       Toast.success("Dados atualizados.");
     } catch (error) {
-      Toast.error(error instanceof Error ? error.message : "Não foi possível atualizar os dados.");
+      Toast.error(friendlyError(error, "Não foi possível atualizar os dados."));
     } finally {
       setRefreshing(false);
     }

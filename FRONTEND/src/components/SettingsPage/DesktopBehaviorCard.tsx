@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Toast } from "@/hooks/Dialog";
+import { friendlyError } from "@/utils/supabaseError";
 
 const DEFAULT_PREFERENCES: DesktopPreferences = {
   startWithWindows: false,
@@ -97,7 +98,7 @@ export default function DesktopBehaviorCard() {
       }
       Toast.success("Preferência salva.");
     } catch (error) {
-      Toast.error(error instanceof Error ? error.message : "Não foi possível salvar.");
+      Toast.error(friendlyError(error, "Não foi possível salvar."));
     }
   };
 

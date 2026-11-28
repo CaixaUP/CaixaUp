@@ -18,6 +18,7 @@ import { supplierService } from "@/services/api/supplierService";
 import { lookupAddressByCep } from "@/utils/cepLookup";
 import { onlyDigits } from "@/utils/inputMasks";
 import { isValidCnpj, isValidEmail } from "@/utils/validators";
+import { friendlyError } from "@/utils/supabaseError";
 
 type Supplier = {
   id: string;
@@ -283,7 +284,7 @@ export default function SupplierRegisterPage() {
       });
       statusDialog.success("Fornecedor excluído com sucesso.");
     } catch (error) {
-      Toast.error(error instanceof Error ? error.message : "Erro ao excluir fornecedor.");
+      Toast.error(friendlyError(error, "Erro ao excluir fornecedor."));
     } finally {
       setDeletingSupplierIds((current) => {
         const next = new Set(current);
@@ -425,7 +426,7 @@ export default function SupplierRegisterPage() {
         Toast.success("Fornecedor cadastrado com sucesso.");
       }
     } catch (error) {
-      Toast.error(error instanceof Error ? error.message : "Erro ao salvar fornecedor.");
+      Toast.error(friendlyError(error, "Erro ao salvar fornecedor."));
       return;
     } finally {
       setSaving(false);

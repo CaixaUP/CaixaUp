@@ -19,6 +19,7 @@ import {
   getSellWithoutStockEnabled,
   setSellWithoutStockEnabled,
 } from "@/utils/pdvPreferences";
+import { friendlyError } from "@/utils/supabaseError";
 
 type ThemeMode = "light" | "dark";
 
@@ -52,7 +53,7 @@ export default function SettingsPage({
       setSessions(updated);
       Toast.success("Sessão encerrada com sucesso.");
     } catch (error) {
-      Toast.error(error instanceof Error ? error.message : "Erro ao encerrar sessão.");
+      Toast.error(friendlyError(error, "Erro ao encerrar sessão."));
     }
   };
 
@@ -63,7 +64,7 @@ export default function SettingsPage({
       setSessions(updated);
       Toast.success("Outras sessões encerradas com sucesso.");
     } catch (error) {
-      Toast.error(error instanceof Error ? error.message : "Erro ao encerrar sessões.");
+      Toast.error(friendlyError(error, "Erro ao encerrar sessões."));
     }
   };
 

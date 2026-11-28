@@ -30,6 +30,12 @@ export type RegisterSalePayload = {
   operatorName: string;
   allowSellingWithoutStock?: boolean;
   /**
+   * Chave da tentativa. O banco (registrar_venda) guarda o resultado por chave:
+   * se a rede cair depois de gravar e o operador apertar F2 de novo, volta a
+   * mesma venda em vez de lançar outra.
+   */
+  requestId?: string;
+  /**
    * Venda dividida: uma linha por forma de pagamento, em REAIS. Quando vem
    * preenchido, grava uma linha em `pagamentos` para cada forma — é assim que
    * "R$ 30 no dinheiro + R$ 20 no crédito" fica auditável no banco em vez de

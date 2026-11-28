@@ -10,6 +10,7 @@ import AuthLayout from "./AuthLayout";
 import { EmailField, FeedbackMessage, PasswordField } from "./AuthFields";
 import LoadingButton from "@/components/Loading/LoadingButton";
 import type { AuthActionResult } from "./types";
+import { friendlyError } from "@/utils/supabaseError";
 
 const DEFAULT_LOGIN = "";
 
@@ -135,6 +136,6 @@ export default function LoginPage({
 function toErrorResult(error: unknown, fallback: string): AuthActionResult {
   return {
     success: false,
-    message: error instanceof Error ? error.message : fallback,
+    message: friendlyError(error, fallback),
   };
 }

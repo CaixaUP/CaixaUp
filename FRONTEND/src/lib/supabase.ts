@@ -37,7 +37,64 @@ const sessionStorage = {
   },
 };
 
+/** Pedido que passa disso é cancelado: a tela mostra o erro em vez de travar. */
+const REQUEST_TIMEOUT_MS = 25_000;
+
+function withTimeout(signal?: AbortSignal | null): AbortSignal | undefined {
+  if (typeof AbortSignal === "undefined" || !("timeout" in AbortSignal)) return signal ?? undefined;
+  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  if (!signal) return timeout;
+  return "any" in AbortSignal ? AbortSignal.any([signal, timeout]) : signal;
+}
+
+let refreshing: Promise<string | null> | null = null;
+function refreshAccessToken(): Promise<string | null> {
+  refreshing ??= supabase.auth
+    .refreshSession()
+    .then(({ data }) => data.session?.access_token ?? null)
+    .catch(() => null)
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
+}
+
+/**
+ * fetch do Supabase com duas proteções:
+ *  - "JWT expired" (o erro que aparecia às vezes, quase sempre depois de o PC
+ *    dormir ou ficar muito tempo parado): renova o login e repete o pedido
+ *    uma vez, sem o operador ver erro.
+ *  - leitura (GET/HEAD) que cai por rede instável é repetida uma vez.
+ */
+const resilientFetch: typeof fetch = async (input, init = {}) => {
+  const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+  const method = (init.method ?? "GET").toUpperCase();
+  const isData = url.includes("/rest/v1/") || url.includes("/storage/v1/");
+  const run = (extra?: RequestInit) =>
+    fetch(input, { ...init, ...extra, signal: withTimeout(init.signal) });
+
+  let response: Response;
+  try {
+    response = await run();
+  } catch (error) {
+    if (!isData || (method !== "GET" && method !== "HEAD") || init.signal?.aborted) throw error;
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    response = await run();
+  }
+
+  if (response.status === 401 && isData) {
+    const token = await refreshAccessToken();
+    if (token) {
+      const headers = new Headers(init.headers);
+      headers.set("Authorization", `Bearer ${token}`);
+      response = await run({ headers });
+    }
+  }
+  return response;
+};
+
 export const supabase = createClient(supabaseUrl, supabaseKey, {
+  global: { fetch: resilientFetch },
   auth: {
     detectSessionInUrl: true,
     flowType: "implicit",

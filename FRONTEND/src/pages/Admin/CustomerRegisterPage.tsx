@@ -25,6 +25,7 @@ import {
 } from "@/utils/validators";
 import { onlyDigits } from "@/utils/inputMasks";
 import { parseNextarCustomers, readNextarRows } from "@/utils/nextarImport";
+import { friendlyError } from "@/utils/supabaseError";
 
 type Customer = {
   id: string;
@@ -308,7 +309,7 @@ export default function CustomerRegisterPage() {
       });
       statusDialog.success("Cliente excluído com sucesso.");
     } catch (error) {
-      Toast.error(error instanceof Error ? error.message : "Erro ao excluir cliente.");
+      Toast.error(friendlyError(error, "Erro ao excluir cliente."));
     } finally {
       setDeletingCustomerIds((current) => {
         const next = new Set(current);
@@ -456,7 +457,7 @@ export default function CustomerRegisterPage() {
         Toast.success("Cliente cadastrado com sucesso.");
       }
     } catch (error) {
-      Toast.error(error instanceof Error ? error.message : "Erro ao salvar cliente.");
+      Toast.error(friendlyError(error, "Erro ao salvar cliente."));
       return;
     } finally {
       setSaving(false);
@@ -542,7 +543,7 @@ export default function CustomerRegisterPage() {
         } catch (error) {
           failed += 1;
           if (!firstFailure) {
-            firstFailure = error instanceof Error ? error.message : String(error);
+            firstFailure = friendlyError(error, "Erro");
           }
         }
       }
@@ -558,7 +559,7 @@ export default function CustomerRegisterPage() {
           (parsed.skipped > 0 ? `, ${parsed.skipped} linhas ignoradas.` : "."),
       );
     } catch (error) {
-      Toast.error(error instanceof Error ? error.message : "Erro ao importar clientes do Nex.");
+      Toast.error(friendlyError(error, "Erro ao importar clientes do Nex."));
     } finally {
       setImportingNex(false);
       if (nexFileRef.current) nexFileRef.current.value = "";

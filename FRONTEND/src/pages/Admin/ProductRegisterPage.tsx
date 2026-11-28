@@ -25,6 +25,7 @@ import {
   parseNextarProducts,
   readNextarRows,
 } from "@/utils/nextarImport";
+import { friendlyError } from "@/utils/supabaseError";
 
 type Product = {
   id: string;
@@ -528,7 +529,7 @@ export default function ProductRegisterPage() {
     } catch (error) {
       setProducts([]);
       setProductsError(
-        error instanceof Error ? error.message : "Não foi possível carregar produtos.",
+        friendlyError(error, "Não foi possível carregar produtos."),
       );
       Toast.error("Não foi possível carregar produtos da API.");
     } finally {
@@ -624,7 +625,7 @@ export default function ProductRegisterPage() {
       });
       statusDialog.success("Produto excluído com sucesso.");
     } catch (error) {
-      Toast.error(error instanceof Error ? error.message : "Erro ao excluir produto.");
+      Toast.error(friendlyError(error, "Erro ao excluir produto."));
     } finally {
       setDeletingProductIds((current) => {
         const next = new Set(current);
@@ -709,7 +710,7 @@ export default function ProductRegisterPage() {
       Toast.success("Fornecedor cadastrado com sucesso.");
       return supplierName;
     } catch (error) {
-      Toast.error(error instanceof Error ? error.message : "Erro ao cadastrar fornecedor.");
+      Toast.error(friendlyError(error, "Erro ao cadastrar fornecedor."));
       return null;
     }
   };
@@ -768,7 +769,7 @@ export default function ProductRegisterPage() {
         } catch (error) {
           failed += 1;
           if (!firstFailure) {
-            firstFailure = error instanceof Error ? error.message : String(error);
+            firstFailure = friendlyError(error, "Erro");
           }
         }
       }
@@ -788,7 +789,7 @@ export default function ProductRegisterPage() {
           (parsed.skipped > 0 ? `, ${parsed.skipped} linhas ignoradas.` : "."),
       );
     } catch (error) {
-      Toast.error(error instanceof Error ? error.message : "Erro ao importar produtos do Nex.");
+      Toast.error(friendlyError(error, "Erro ao importar produtos do Nex."));
     } finally {
       setImportingNextar(false);
       if (nextarFileRef.current) nextarFileRef.current.value = "";
@@ -799,11 +800,8 @@ export default function ProductRegisterPage() {
     const requiredFields: Array<keyof ProductFormData> = [
       "productName",
       "productCode",
-      "productDescription",
       "productQnt",
-      "productUnitPrice",
       "productSalePrice",
-      "totalPriceOnProduct",
     ];
 
     const missing = requiredFields.some((field) => !String(form[field]).trim());
@@ -844,7 +842,7 @@ export default function ProductRegisterPage() {
         Toast.success("Produto cadastrado com sucesso.");
       }
     } catch (error) {
-      Toast.error(error instanceof Error ? error.message : "Erro ao salvar produto.");
+      Toast.error(friendlyError(error, "Erro ao salvar produto."));
       return;
     } finally {
       setSaving(false);

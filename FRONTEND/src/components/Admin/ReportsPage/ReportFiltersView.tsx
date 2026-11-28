@@ -17,6 +17,7 @@ import type {
 } from "./reportResultTypes";
 import { reportService } from "@/services/api/reportService";
 import { Toast } from "@/hooks/Dialog";
+import { friendlyError } from "@/utils/supabaseError";
 
 type FilterValue = string | string[] | boolean;
 
@@ -291,7 +292,7 @@ export default function ReportFiltersView({ report, onBack }: ReportFiltersViewP
       setResultRows([]);
       setHasGenerated(false);
       Toast.error(
-        error instanceof Error ? error.message : "Não foi possível gerar o relatório.",
+        friendlyError(error, "Não foi possível gerar o relatório."),
       );
     } finally {
       setIsLoading(false);
