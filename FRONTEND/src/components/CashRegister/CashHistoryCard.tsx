@@ -50,8 +50,8 @@ export default function CashHistoryCard({ sessions, loading, error, printingId, 
 
       {error ? <p className="px-5 py-4 text-sm text-primary">{error}</p> : null}
 
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[40rem] whitespace-nowrap text-sm">
+      <div className="table-wrap">
+        <table data-table="caixas" className="table-fit w-full text-sm">
           <thead className="bg-bg-gray-theme text-xs uppercase tracking-wide text-text-secondary">
             <tr>
               <th className="px-3 py-2 text-left">Situação</th>

@@ -1435,3 +1435,151 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 /* Janela sem moldura do Electron: o cabeçalho da frente de caixa arrasta a janela
    (o arrasto é tratado pelo preload, também em tela cheia). */
 .pdv-topbar-drag { cursor: default; }
+
+/* =====================================================
+   Tabelas que cabem na tela (1024x768 sem rolar para o lado)
+   A tabela usa a largura que tem; em área estreita os textos quebram,
+   o espaçamento diminui e as colunas menos usadas somem.
+===================================================== */
+.table-wrap {
+  container-type: inline-size;
+  overflow-x: auto;
+}
+
+.table-fit {
+  width: 100%;
+}
+
+.table-fit th {
+  white-space: nowrap;
+}
+
+.table-fit td {
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+
+.table-fit tbody tr {
+  transition: background-color 120ms ease;
+}
+
+.table-fit tbody tr:hover {
+  background-color: var(--color-bg-primary, rgba(0, 0, 0, 0.03));
+}
+
+@container (max-width: 900px) {
+  .table-fit th,
+  .table-fit td {
+    padding-left: 0.6rem;
+    padding-right: 0.6rem;
+  }
+  .table-fit {
+    font-size: 0.875rem;
+  }
+  /* Histórico: CPF e código do produto */
+  .table-fit[data-table="vendas"] :is(th, td):nth-child(3),
+  .table-fit[data-table="vendas"] :is(th, td):nth-child(4),
+  /* Fornecedores: cidade */
+  .table-fit[data-table="fornecedores"] :is(th, td):nth-child(5),
+  /* Clientes: cidade */
+  .table-fit[data-table="clientes"] :is(th, td):nth-child(4),
+  /* Produtos: fornecedor (aparece ao editar) */
+  .table-fit[data-table="produtos"] :is(th, td):nth-child(4) {
+    display: none;
+  }
+}
+
+@container (max-width: 640px) {
+  .table-fit[data-table="clientes"] :is(th, td):nth-child(6),
+  .table-fit[data-table="fornecedores"] :is(th, td):nth-child(3),
+  .table-fit[data-table="estoque"] :is(th, td):nth-child(3) {
+    display: none;
+  }
+}
+
+/* =====================================================
+   Visual 4.1: mais vivo e com resposta ao toque
+   (camada por cima do tema; não muda cores da marca)
+===================================================== */
+main[data-active-page] {
+  background:
+    radial-gradient(1200px 400px at 100% -10%, color-mix(in srgb, var(--color-secondary, #2563eb) 7%, transparent), transparent 70%),
+    var(--color-bg-primary);
+}
+
+.page-header-bar {
+  width: 4px;
+  height: 1.6rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--color-secondary, #2563eb), var(--color-action-success, #16a34a));
+  flex-shrink: 0;
+}
+
+.page-header-tour {
+  height: 2rem;
+  width: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--color-text-tertiary, #94a3b8);
+  transition: color 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+.page-header-tour:hover {
+  color: var(--color-secondary, #2563eb);
+  background: color-mix(in srgb, var(--color-secondary, #2563eb) 10%, transparent);
+  transform: rotate(-12deg);
+}
+
+/* Botões: sobem um pouco no mouse e afundam no clique */
+:is(.btn-primary, .btn-success, .btn-cancel, .btn-back, .btn-outline-secondary) {
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
+}
+:is(.btn-primary, .btn-success, .btn-cancel):not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, currentColor 0%, rgba(15, 23, 42, 0.35));
+}
+:is(.btn-primary, .btn-success, .btn-cancel, .btn-back, .btn-outline-secondary):not(:disabled):active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: none;
+}
+:is(button, a, [role="button"]):focus-visible {
+  outline: 2px solid var(--color-secondary, #2563eb);
+  outline-offset: 2px;
+}
+
+/* Campos: brilho suave no foco */
+:is(.input-field, .select-field):focus,
+main[data-active-page] :is(input[type="text"], input[type="search"], input[type="email"], input:not([type]), textarea, select):focus {
+  border-color: var(--color-secondary, #2563eb);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-secondary, #2563eb) 16%, transparent);
+  outline: none;
+}
+
+/* Cartões e painéis: sombra leve que cresce no mouse */
+main[data-active-page] section.rounded-2xl,
+main[data-active-page] .card {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px -8px rgba(15, 23, 42, 0.12);
+  transition: box-shadow 200ms ease, transform 200ms ease, border-color 200ms ease;
+}
+main[data-active-page] .card:hover {
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.05), 0 12px 28px -12px rgba(15, 23, 42, 0.22);
+  transform: translateY(-2px);
+}
+
+/* Itens da barra lateral deslizam no mouse */
+.sidebar-item {
+  transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+.sidebar-item:hover {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-item,
+  main[data-active-page] .card,
+  :is(.btn-primary, .btn-success, .btn-cancel) {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

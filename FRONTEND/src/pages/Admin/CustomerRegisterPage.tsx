@@ -638,8 +638,8 @@ export default function CustomerRegisterPage() {
             </LoadingButton>
           </div>
         ) : null}
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[880px] text-sm">
+        <div className="table-wrap">
+          <table data-table="clientes" className="table-fit w-full text-sm">
             <thead className="bg-bg-primary text-left text-text-secondary">
               <tr>
                 <th className="w-12 px-4 py-3">

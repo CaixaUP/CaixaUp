@@ -140,8 +140,8 @@ export default function StockPage() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-sm">
+          <div className="table-wrap">
+            <table data-table="estoque" className="table-fit w-full text-sm">
               <thead className="bg-bg-primary text-left text-text-secondary">
                 <tr>
                   <th className="px-5 py-3">Produto</th>

@@ -254,7 +254,7 @@ function ProductFormDrawer({
               {isEditMode ? "Editar produto" : "Novo produto"}
             </h3>
             <p className="mt-1 text-sm text-text-secondary">
-              Cadastre nome, preços e quantidade. O fornecedor é opcional.
+              Obrigatório: nome, código, quantidade e preço de venda. O resto é opcional.
             </p>
           </div>
           <button
@@ -304,7 +304,7 @@ function ProductFormDrawer({
               />
               <label className="block md:col-span-2">
                 <span className="mb-1.5 block text-sm text-text-secondary">
-                  Descrição do Produto *
+                  Descrição (opcional)
                 </span>
                 <textarea
                   value={value.productDescription}
@@ -335,7 +335,7 @@ function ProductFormDrawer({
               </label>
               <label className="block">
                 <span className="mb-1.5 block text-sm text-text-secondary">
-                  Preço Unitário do Produto *
+                  Preço de custo (opcional)
                 </span>
                 <input
                   value={value.productUnitPrice}
@@ -365,7 +365,7 @@ function ProductFormDrawer({
               </label>
               <label className="block">
                 <span className="mb-1.5 block text-sm text-text-secondary">
-                  Preço Total em Produto *
+                  Valor em estoque (custo × quantidade)
                 </span>
                 <input
                   value={value.totalPriceOnProduct}
@@ -955,8 +955,8 @@ export default function ProductRegisterPage() {
             </LoadingButton>
           </div>
         ) : null}
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] text-base">
+        <div className="table-wrap">
+          <table data-table="produtos" className="table-fit w-full text-base">
             <thead className="bg-bg-primary text-left text-text-secondary">
               <tr>
                 <th className="w-12 px-4 py-3">

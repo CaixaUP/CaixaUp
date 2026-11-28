@@ -190,8 +190,8 @@ export default function SalesHistoryPage() {
       </section>
 
       <section className="card overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[980px] table-fixed text-sm">
+        <div className="table-wrap">
+          <table data-table="vendas" className="table-fit w-full table-fixed text-sm">
             <thead className="bg-bg-primary text-left text-text-secondary">
               <tr>
                 <th className="w-[7%] px-3 py-3">Venda</th>
