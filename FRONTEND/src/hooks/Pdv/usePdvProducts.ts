@@ -78,16 +78,20 @@ export function usePdvProducts() {
   const remoteInFlight = useRef(new Map<string, Promise<PdvProduct[]>>());
   const remoteDoneAt = useRef(new Map<string, number>());
 
+  const hasProducts = useRef(false);
+
   const load = useCallback(async () => {
     // Duas leituras ao mesmo tempo (fim da venda + botão "Atualizar"): só a
     // mais nova vale, para uma resposta atrasada não trocar a lista por outra velha.
     const seq = ++loadSeq.current;
-    setIsLoading(true);
+    // Releitura com a lista já na tela é silenciosa: não pisca "carregando".
+    if (!hasProducts.current) setIsLoading(true);
     setLoadError("");
     try {
       const items = await productService.list();
       if (seq !== loadSeq.current) return;
       setProducts(sortCatalog(items.map(toPdvProduct)));
+      hasProducts.current = items.length > 0;
       lastLoadedAt.current = Date.now();
       remoteDoneAt.current.clear();
     } catch (error) {
@@ -149,6 +153,19 @@ export function usePdvProducts() {
       channel?.close();
     };
   }, [load]);
+
+  /** Desconta na tela o estoque do que acabou de ser vendido. */
+  const applySale = useCallback((sold: Array<{ id: string; quantity: number }>) => {
+    const byId = new Map<string, number>();
+    for (const item of sold) byId.set(item.id, (byId.get(item.id) ?? 0) + item.quantity);
+    setProducts((current) =>
+      current.map((product) =>
+        byId.has(product.id)
+          ? { ...product, stock: product.stock - (byId.get(product.id) ?? 0) }
+          : product,
+      ),
+    );
+  }, []);
 
   /* ---------------- busca ---------------- */
 
@@ -245,6 +262,7 @@ export function usePdvProducts() {
     isLoading,
     loadError,
     reload: load,
+    applySale,
     categories,
     search,
     searchRemote,

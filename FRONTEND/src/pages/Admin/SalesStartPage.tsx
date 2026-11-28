@@ -103,6 +103,13 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
  * `Error` de verdade (é um objeto com `message`), então antes caía sempre no
  * genérico "Erro ao registrar a venda." e o caixa não sabia o que corrigir.
  */
+function newRequestId(): string {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
+  return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) =>
+    (Number(c) ^ (Math.random() * 16) >> (Number(c) / 4)).toString(16),
+  );
+}
+
 function saleErrorMessage(error: unknown): string {
   const raw =
     error && typeof error === "object" && "message" in error
@@ -110,7 +117,7 @@ function saleErrorMessage(error: unknown): string {
       : "";
   const text = raw.trim();
   if (!text) return "Erro ao registrar a venda. Tente de novo.";
-  if (/failed to fetch|network|fetch failed|timeout/i.test(text)) {
+  if (/failed to fetch|network|fetch failed|timeout|aborted/i.test(text)) {
     return "Sem conexão com a internet. A venda NÃO foi gravada; confira a rede e aperte F2 de novo.";
   }
   if (/jwt|token|sessao invalida/i.test(text)) {
@@ -159,6 +166,7 @@ export default function SalesStartPage({
   const statusDialog = useStatusDialog();
 
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const saleRequestId = useRef<string | null>(null);
   const quantityInputRef = useRef<HTMLInputElement>(null);
 
   /* ------------------------- preferências do operador ------------------------- */
@@ -496,8 +504,14 @@ export default function SalesStartPage({
       return;
     }
 
-    // Revalida o caixa no momento do fechamento: alguém pode ter fechado o turno
-    // em outra estação enquanto esta venda estava em andamento.
+    // Abre o pagamento na hora quando já se sabe que o caixa está aberto e
+    // confere de novo em segundo plano. O banco recusa a venda se alguém tiver
+    // fechado o caixa em outra estação, então não precisa esperar aqui.
+    if (cashStatus?.canSell) {
+      setCheckoutOpen(true);
+      void loadCashStatus();
+      return;
+    }
     const status = await loadCashStatus();
     if (!status?.canSell) {
       Toast.error(status?.blockReason || "Abra o caixa antes de finalizar a venda.");
@@ -505,20 +519,17 @@ export default function SalesStartPage({
     }
 
     setCheckoutOpen(true);
-  }, [cart.isEmpty, loadCashStatus]);
+  }, [cart.isEmpty, cashStatus?.canSell, loadCashStatus]);
 
   const confirmPayment = useCallback(
     async (payment: PdvCheckoutResult) => {
       if (isSubmitting) return;
       setIsSubmitting(true);
 
-      try {
-        const status = await loadCashStatus();
-        if (!status?.canSell) {
-          Toast.error(status?.blockReason || "Abra o caixa antes de confirmar a venda.");
-          return;
-        }
+      // Uma chave por venda, mantida entre tentativas até gravar.
+      saleRequestId.current ??= newRequestId();
 
+      try {
         const documentOnReceipt =
           payment.customerDocument || cpfOnReceipt.trim() || "-";
 
@@ -532,6 +543,7 @@ export default function SalesStartPage({
           totalAmount: centsToApi(payment.totalToPayCents),
           operatorName,
           allowSellingWithoutStock: sellWithoutStockEnabled,
+          requestId: saleRequestId.current,
           payments: payment.lines.map((line) => ({
             forma: line.type,
             valor: toReais(line.amountCents),
@@ -596,6 +608,11 @@ export default function SalesStartPage({
           })),
         };
 
+        saleRequestId.current = null;
+        // Baixa o estoque na tela sem reler o catálogo inteiro (eram 2+ consultas
+        // de 1000 produtos a cada venda). A releitura de fundo acerta o resto.
+        products.applySale(cart.items.map((item) => ({ id: item.id, quantity: item.quantity })));
+
         setCheckoutOpen(false);
         cart.clear();
         setCustomerId("");
@@ -616,7 +633,7 @@ export default function SalesStartPage({
 
         if (soundEnabled) playSaleComplete();
         setSuccessSale(receipt);
-        void products.reload();
+        void loadCashStatus();
 
       } catch (error) {
         Toast.error(saleErrorMessage(error));

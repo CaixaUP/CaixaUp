@@ -27,6 +27,7 @@ import {
   setAuthSession,
   type AuthenticatedUser,
 } from "@/utils/authStorage";
+import { friendlyError } from "@/utils/supabaseError";
 
 const HomePage = lazy(() => import("@/pages/Admin/HomePage"));
 const CustomerRegisterPage = lazy(
@@ -296,7 +297,7 @@ export default function App() {
       return {
         success: false,
         message:
-          error instanceof Error ? error.message : "Erro ao atualizar senha.",
+          friendlyError(error, "Erro ao atualizar senha."),
       };
     }
   };
@@ -314,7 +315,7 @@ export default function App() {
     } catch (error) {
       return {
         success: false,
-        message: error instanceof Error ? error.message : "Erro ao atualizar perfil.",
+        message: friendlyError(error, "Erro ao atualizar perfil."),
       };
     }
   };
@@ -342,9 +343,7 @@ export default function App() {
       }
     } catch (error) {
       Toast.error(
-        error instanceof Error
-          ? error.message
-          : "Não foi possível validar o status do caixa.",
+        friendlyError(error, "Não foi possível validar o status do caixa."),
       );
       setMobileSidebarOpen(false);
       return;
@@ -395,7 +394,7 @@ export default function App() {
       return {
         success: false,
         message:
-          error instanceof Error ? error.message : "Erro ao fazer login.",
+          friendlyError(error, "Erro ao fazer login."),
       };
     }
   };
@@ -421,9 +420,7 @@ export default function App() {
       return {
         success: false,
         message:
-          error instanceof Error
-            ? error.message
-            : "Erro ao solicitar recuperação de senha.",
+          friendlyError(error, "Erro ao solicitar recuperação de senha."),
       };
     }
   };
@@ -457,7 +454,7 @@ export default function App() {
       return {
         success: false,
         message:
-          error instanceof Error ? error.message : "Erro ao redefinir senha.",
+          friendlyError(error, "Erro ao redefinir senha."),
       };
     }
   };
@@ -483,7 +480,7 @@ export default function App() {
       return {
         success: false,
         message:
-          error instanceof Error ? error.message : "Erro ao criar cadastro.",
+          friendlyError(error, "Erro ao criar cadastro."),
       };
     }
   };

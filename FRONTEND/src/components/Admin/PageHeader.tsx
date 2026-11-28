@@ -19,26 +19,35 @@ export default function PageHeader({
   action,
 }: PageHeaderProps) {
   return (
-    <header data-tour="page-header" className="mb-5 flex flex-wrap items-start justify-between gap-3">
-      <div className="min-w-0 max-w-full flex-1">
-        <div className="flex items-center gap-3 lg:gap-4">
+    <header
+      data-tour="page-header"
+      className="page-header mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-3"
+    >
+      <div className="min-w-[16rem] flex-1">
+        <div className="flex items-center gap-2.5">
+          <span className="page-header-bar" aria-hidden />
+          <h1 className="min-w-0 break-words text-2xl font-bold tracking-tight text-text-primary">
+            {title}
+          </h1>
           <button
             type="button"
             onClick={openGuidedTour}
-            className="hidden h-10 shrink-0 items-center gap-2 rounded-xl border border-secondary/35 bg-bg-light px-3.5 text-sm font-semibold text-secondary transition hover:bg-secondary/10 lg:inline-flex"
+            className="page-header-tour hidden lg:inline-flex"
             aria-label="Abrir tour da tela"
             title="Tour da tela"
           >
             <CircleHelp size={16} />
-            Tour da tela
           </button>
-          <h1 className="min-w-0 break-words text-2xl font-bold text-text-primary">{title}</h1>
         </div>
-        <p className="mt-1.5 max-w-4xl break-words text-sm text-text-secondary">
+        <p className="mt-1 max-w-4xl break-words pl-[14px] text-sm text-text-secondary">
           {description}
         </p>
       </div>
-      {action ? <div data-tour="page-header-action" className="max-w-full">{action}</div> : null}
+      {action ? (
+        <div data-tour="page-header-action" className="flex max-w-full flex-wrap gap-2">
+          {action}
+        </div>
+      ) : null}
     </header>
   );
 }

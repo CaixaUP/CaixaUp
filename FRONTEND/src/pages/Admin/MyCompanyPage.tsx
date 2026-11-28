@@ -12,6 +12,7 @@ import useInputMasks from "@/hooks/InputMasks/useInputMasks";
 import PageLayout from "@/layout/PageLayout";
 import { companyService } from "@/services/api/companyService";
 import { lookupAddressByCep, sanitizeCep } from "@/utils/cepLookup";
+import { friendlyError } from "@/utils/supabaseError";
 
 const UF_OPTIONS = [
   "AC",
@@ -180,7 +181,7 @@ export default function MyCompanyPage() {
       }
       Toast.success("Dados da empresa salvos com sucesso.");
     } catch (error) {
-      Toast.error(error instanceof Error ? error.message : "Erro ao salvar dados da empresa.");
+      Toast.error(friendlyError(error, "Erro ao salvar dados da empresa."));
     } finally {
       setSaving(false);
     }

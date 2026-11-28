@@ -11,6 +11,7 @@
  */
 import { supabase, currentCompanyId } from "@/lib/supabase";
 import { productCodeKeys } from "@/utils/productCode";
+import { errorCode } from "@/utils/supabaseError";
 
 export type ProductDto = {
   id: string;
@@ -238,6 +239,33 @@ export const productService = {
       if (cat) categoriaId = cat.id;
     }
 
+    // Código de barras é único por empresa, inclusive para produto excluído
+    // (excluir só desativa). Antes o cadastro batia nisso e voltava 409 com a
+    // mensagem genérica "Erro ao salvar produto".
+    const code = (payload.productCode ?? "").trim();
+    if (code) {
+      const { data: existing } = await supabase
+        .from("produtos")
+        .select("id, nome, ativo")
+        .eq("empresa_id", empresaId)
+        .eq("codigo_barras", code)
+        .maybeSingle();
+      if (existing?.ativo) {
+        throw new Error(
+          `Já existe o produto "${existing.nome}" com o código ${code}. Edite esse produto em vez de cadastrar de novo.`,
+        );
+      }
+      if (existing) {
+        // Produto tinha sido excluído: reativa com os dados novos.
+        const { error: reErr } = await supabase
+          .from("produtos")
+          .update({ ativo: true, categoria_id: categoriaId })
+          .eq("id", existing.id);
+        if (reErr) throw reErr;
+        return productService.update(existing.id, { ...payload, productCode: code });
+      }
+    }
+
     const { data, error } = await supabase
       .from("produtos")
       .insert({
@@ -247,8 +275,8 @@ export const productService = {
         fornecedor: payload.productSupplier ?? "",
         nome: payload.productName,
         descricao: payload.productDescription ?? "",
-        codigo_barras: payload.productCode ?? "",
-        sku: payload.productAlternateCode || payload.productCode || "",
+        codigo_barras: (payload.productCode ?? "").trim(),
+        sku: (payload.productAlternateCode || payload.productCode || "").trim(),
         preco_venda: parseReais(payload.productSalePrice),
         preco_custo: parseReais(payload.productUnitPrice),
         estoque_atual: Number(payload.productQnt ?? 0),
@@ -258,7 +286,12 @@ export const productService = {
       })
       .select()
       .single();
-    if (error) throw error;
+    if (error) {
+      if (errorCode(error) === "23505") {
+        throw new Error(`Já existe um produto com o código ${(payload.productCode ?? "").trim()}.`);
+      }
+      throw error;
+    }
     notifyProductsChanged();
 
     const p = data as any;
@@ -287,8 +320,8 @@ export const productService = {
         fornecedor: payload.productSupplier ?? "",
         nome: payload.productName,
         descricao: payload.productDescription ?? "",
-        codigo_barras: payload.productCode ?? "",
-        sku: payload.productAlternateCode || payload.productCode || "",
+        codigo_barras: (payload.productCode ?? "").trim(),
+        sku: (payload.productAlternateCode || payload.productCode || "").trim(),
         preco_venda: parseReais(payload.productSalePrice),
         preco_custo: parseReais(payload.productUnitPrice),
         estoque_atual: Number(payload.productQnt ?? 0),
@@ -296,7 +329,12 @@ export const productService = {
       .eq("id", id)
       .select()
       .single();
-    if (error) throw error;
+    if (error) {
+      if (errorCode(error) === "23505") {
+        throw new Error(`Já existe um produto com o código ${(payload.productCode ?? "").trim()}.`);
+      }
+      throw error;
+    }
     notifyProductsChanged();
 
     const p = data as any;

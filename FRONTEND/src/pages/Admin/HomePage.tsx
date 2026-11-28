@@ -29,6 +29,7 @@ import KpiTrendCard from "@/components/Admin/KpiTrendCard";
 import PageLayout from "@/layout/PageLayout";
 import { homeService, type HomeKpiDto } from "@/services/api/homeService";
 import { reportService } from "@/services/api/reportService";
+import { friendlyError } from "@/utils/supabaseError";
 
 // Atalhos principais para reduzir cliques no fluxo operacional do dia a dia.
 const shortcuts = [
@@ -165,7 +166,7 @@ export default function HomePage({ onNavigate, onOpenSalesInNewTab }: HomePagePr
     } catch (error) {
       setCards([]);
       setTopProducts([]);
-      setLoadError(error instanceof Error ? error.message : "Não foi possível carregar o dashboard.");
+      setLoadError(friendlyError(error, "Não foi possível carregar o dashboard."));
     } finally {
       setLoading(false);
     }

@@ -12,6 +12,7 @@ import { isValidCnpj, isValidEmail } from "@/utils/validators";
 import AuthLayout from "./AuthLayout";
 import { EmailField, FeedbackMessage, PasswordField } from "./AuthFields";
 import type { AuthActionResult, RegisterFormPayload } from "./types";
+import { friendlyError } from "@/utils/supabaseError";
 
 const initialRegisterForm: RegisterFormPayload = {
   cnpj: "",
@@ -196,6 +197,6 @@ export default function RegisterPage({
 function toErrorResult(error: unknown, fallback: string): AuthActionResult {
   return {
     success: false,
-    message: error instanceof Error ? error.message : fallback,
+    message: friendlyError(error, fallback),
   };
 }

@@ -10,6 +10,7 @@ import useRecaptchaV3 from "@/hooks/Security/useRecaptchaV3";
 import AuthLayout from "./AuthLayout";
 import { FeedbackMessage, PasswordField } from "./AuthFields";
 import type { AuthActionResult } from "./types";
+import { friendlyError } from "@/utils/supabaseError";
 
 type ResetPasswordPageProps = {
   initialToken: string;
@@ -122,6 +123,6 @@ export default function ResetPasswordPage({
 function toErrorResult(error: unknown, fallback: string): AuthActionResult {
   return {
     success: false,
-    message: error instanceof Error ? error.message : fallback,
+    message: friendlyError(error, fallback),
   };
 }

@@ -11,6 +11,7 @@ import { isValidEmail } from "@/utils/validators";
 import AuthLayout from "./AuthLayout";
 import { EmailField, FeedbackMessage } from "./AuthFields";
 import type { AuthActionResult } from "./types";
+import { friendlyError } from "@/utils/supabaseError";
 
 type ForgotPasswordPageProps = {
   onForgotPassword: (
@@ -82,6 +83,6 @@ export default function ForgotPasswordPage({
 function toErrorResult(error: unknown, fallback: string): AuthActionResult {
   return {
     success: false,
-    message: error instanceof Error ? error.message : fallback,
+    message: friendlyError(error, fallback),
   };
 }

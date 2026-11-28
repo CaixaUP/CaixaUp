@@ -22,6 +22,7 @@ import LoadingBar from "@/components/Loading/LoadingBar";
 import PageLayout from "@/layout/PageLayout";
 import { userService } from "@/services/api/userService";
 import { onlyDigits } from "@/utils/inputMasks";
+import { friendlyError } from "@/utils/supabaseError";
 
 const UsersFilters = lazy(() => import("@/components/Admin/UsersPage/UsersFilters"));
 const UsersTable = lazy(() => import("@/components/Admin/UsersPage/UsersTable"));
@@ -180,7 +181,7 @@ export default function UserAccountsPage() {
           : `Redefinição enviada para ${result.maskedEmail ?? user.email}.`,
       );
     } catch (error) {
-      statusDialog.error(error instanceof Error ? error.message : "Erro ao resetar senha.");
+      statusDialog.error(friendlyError(error, "Erro ao resetar senha."));
     } finally {
       setUserActionLoading(user.id, "reset-password", false);
     }
@@ -207,7 +208,7 @@ export default function UserAccountsPage() {
       }
       statusDialog.success(`Usuário ${user.name} ativado.`);
     } catch (error) {
-      statusDialog.error(error instanceof Error ? error.message : "Erro ao ativar usuário.");
+      statusDialog.error(friendlyError(error, "Erro ao ativar usuário."));
     } finally {
       setUserActionLoading(user.id, "status", false);
     }
@@ -230,7 +231,7 @@ export default function UserAccountsPage() {
         `Usuário ${pendingDeactivateUser.name} inativado com justificativa registrada.`,
       );
     } catch (error) {
-      statusDialog.error(error instanceof Error ? error.message : "Erro ao inativar usuário.");
+      statusDialog.error(friendlyError(error, "Erro ao inativar usuário."));
     } finally {
       setUserActionLoading(pendingDeactivateUser.id, "status", false);
     }
@@ -285,7 +286,7 @@ export default function UserAccountsPage() {
         statusDialog.success("Usuário criado com sucesso.");
       }
     } catch (error) {
-      statusDialog.error(error instanceof Error ? error.message : "Erro ao salvar usuário.");
+      statusDialog.error(friendlyError(error, "Erro ao salvar usuário."));
       return;
     } finally {
       setIsSavingUser(false);
